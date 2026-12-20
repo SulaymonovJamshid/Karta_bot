@@ -409,10 +409,14 @@ async def join(uid, g, ws):
 
 async def cancel_table(g):
     g.cancelled = True
-    for p in list(g.players):
-        await send(p, {"t": "gone", "m": "Stol bekor qilindi"})
+    players = list(g.players)
     cleanup(g)
+    for p in players:
+        await send(p, {"t": "gone", "w": "Stol bekor qilindi"})
+        for ws in list(conns.get(p, ())):
+            await send_lobby(ws)
     await sync_group(g)
+
 
 
 async def on_auth(ws, d):
