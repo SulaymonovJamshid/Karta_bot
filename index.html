@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Durak</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0b1d14;--felt:#1d7048;--felt2:#0e4a2d;--gold:#ffc83d;--red:#d11f2e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:14px;background:#0006}
+.top b.rd{color:#ff6b78}.top b{font-size:18px}
+.x{background:none;border:0;color:#fff;font-size:18px;padding:2px 8px}
+.opps{display:flex;justify-content:space-around;padding:8px 4px 2px;gap:4px;min-height:112px}
+.opp{text-align:center;width:96px}.opp.out{opacity:.45}
+.avatar{width:44px;height:44px;border-radius:50%;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.opp.turn .avatar{box-shadow:0 0 0 3px var(--gold)}
+.nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt{font-size:11px;opacity:.8}
+.backs{height:34px;position:relative;margin:4px auto 0}
+.backs .card{position:absolute;top:0;width:24px;height:34px;border-width:2px;border-radius:4px}
+.bd{font-size:12px;margin-top:2px}
+.center{flex:1;display:flex;align-items:center;gap:8px;margin:6px 8px;border-radius:18px;padding:10px;min-height:130px;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,var(--felt),var(--felt2));box-shadow:inset 0 0 30px #0008}
+.deck{position:relative;width:78px;height:84px;flex:none}
+.deck .card{position:absolute;width:48px;height:68px}
+.deck .card .r{font-size:13px}.deck .card .s{display:none}.deck .card .b{font-size:24px;bottom:6px}
+.deck .tcw{position:absolute;left:22px;top:6px;transform:rotate(90deg);width:48px;height:68px}
+.deck .tcw .card{left:0;top:0}.deck .pile{left:0;top:6px}
+.deck i{position:absolute;left:0;bottom:-2px;background:#000a;border-radius:8px;padding:1px 7px;font-style:normal;font-size:12px}
+.deck .zot{font-size:46px;text-align:center;line-height:84px;opacity:.9}
+.pairs{flex:1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center}
+.pair{position:relative;width:68px;height:90px}
+.pair .card{width:50px;height:72px}.pair .card .r{font-size:14px}.pair .card .s{display:none}.pair .card .b{font-size:26px;bottom:6px}
+.pair .card+.card{position:absolute;left:16px;top:16px;transform:rotate(7deg)}
+.card.pick{cursor:pointer}.card.tgt{box-shadow:0 0 0 3px var(--gold),0 2px 6px #0006}
+.card{width:62px;height:90px;background:#fff;border-radius:8px;color:#111;position:relative;box-shadow:0 2px 6px #0006;font-weight:700;flex:none}
+.card.red{color:var(--red)}
+.card .r{position:absolute;left:5px;top:3px;font-size:18px;line-height:1}
+.card .s{position:absolute;left:5px;top:22px;font-size:15px;line-height:1}
+.card .b{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-size:38px;line-height:1}
+.card.back{background:repeating-linear-gradient(45deg,#7a1230 0 6px,#a01a40 6px 12px);border:3px solid #fff}
+.card.back span{display:none}
+.status{text-align:center;font-size:14px;padding:4px 10px;min-height:26px;color:#d9f0e2}
+.log{text-align:center;font-size:11px;opacity:.65;padding:0 10px;height:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.actions{display:flex;justify-content:center;gap:10px;min-height:46px;padding:2px}
+.btn{background:var(--gold);color:#222;border:0;border-radius:12px;padding:11px 20px;font-size:16px;font-weight:700}
+.btn.sec{background:#ffffff22;color:#fff}.btn.big{width:100%;padding:15px}
+.hand{position:relative;height:122px;margin:4px auto 6px}
+.hand .card{position:absolute;top:18px;transition:transform .15s}
+.hand .card.ok{transform:translateY(-16px);box-shadow:0 0 0 3px var(--gold),0 4px 10px #0009}
+.hand .card.no{filter:brightness(.72)}
+.pad{padding:14px;overflow:auto;flex:1}
+.pad h2,.pad h3{margin:10px 0}
+.me{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;background:#ffffff14;border-radius:12px;padding:10px 12px;margin:8px 0;gap:8px}
+.row small{opacity:.7;display:block}
+.seat{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:12px;padding:10px;margin:8px 0}
+.seat.empty{opacity:.45;border:1px dashed #fff6;background:none}
+#toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#000d;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:20;max-width:90%;text-align:center}
+#modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:10}
+#modal .box{background:#15301f;border-radius:18px;padding:20px;width:86%;max-width:380px;text-align:center}
+.muted{opacity:.7;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast"></div><div id="modal"></div>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0b1d14'); tg.setBackgroundColor('#0b1d14'); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
+const qs = new URLSearchParams(location.search);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const SUIT = ['♥','♠','♦','♣'], RL = {6:'6',7:'7',8:'8',9:'9',10:'10',11:'V',12:'D',13:'K',14:'T'};
+const RN = {11:'Valet',12:'Dama',13:'Karol',14:'Tuz'}, SN = ['tapon',"qarg'a",'kirpich','chilik'];
+const rk = c => 6 + (c >> 2), st = c => c & 3;
+const col = id => `hsl(${(id * 47) % 360},55%,45%)`;
+const buzz = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
+
+const card = (c, cls = '', attr = '') =>
+  `<div class="card ${st(c) % 2 == 0 ? 'red' : ''} ${cls}" ${attr} title="${RN[rk(c)] || rk(c)}-${SN[st(c)]}">` +
+  `<span class="r">${RL[rk(c)]}</span><span class="s">${SUIT[st(c)]}</span><span class="b">${SUIT[st(c)]}</span></div>`;
+
+let ws, me = null, S = null, tables = [];
+let startTable = (() => {
+  const p = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || qs.get('tgWebAppStartParam') || qs.get('table') || '';
+  const m = /^t(\d+)$/.exec(p); return m ? +m[1] : (/^\d+$/.test(p) ? +p : null);
+})();
+
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.onopen = () => { send({ t: 'auth', initData: tg ? tg.initData : '', dev: qs.get('dev'), table: startTable }); startTable = null; };
+  ws.onmessage = e => handle(JSON.parse(e.data));
+  ws.onclose = () => setTimeout(connect, 1500);
+}
+function handle(m) {
+  if (m.t === 'hello') me = m.me;
+  else if (m.t === 'lobby') { tables = m.tables; if (!S) render(); }
+  else if (m.t === 'state') { S = m; render(); }
+  else if (m.t === 'gone') { S = null; toast(m.m); send({ t: 'lobby' }); }
+  else if (m.t === 'err') {
+    toast(m.m); try { tg.HapticFeedback.notificationOccurred('error'); } catch (e) {}
+    if (m.fatal) $('#app').innerHTML = `<div class="pad"><h2>🃏 Durak</h2><p>${esc(m.m)}</p></div>`;
+  }
+}
+let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => e.style.display = 'none', 2600); }
+setInterval(() => { if (!S) send({ t: 'lobby' }); }, 4000);
+
+// ---------------------------------------------------------------- RENDER
+function render() {
+  const modal = $('#modal'); modal.style.display = 'none';
+  if (!me) return;
+  if (!S) return $('#app').innerHTML = lobbyHTML();
+  if (!S.started) return $('#app').innerHTML = waitHTML();
+  $('#app').innerHTML = boardHTML();
+  if (S.finished && S.result) showResult();
+}
+
+function lobbyHTML() {
+  return `<div class="pad"><div class="me"><div class="avatar" style="background:${col(me.id)}">${esc([...me.name][0] || '?')}</div>
+  <div><b>${esc(me.name)}</b><br>⭐ ${me.rating} &nbsp; 🏆 ${me.wins} &nbsp; 💀 ${me.losses}</div></div>
+  <button class="btn big" data-a="create">➕ Stol yaratish</button>
+  <h3>Ochiq stollar</h3>` +
+    (tables.length ? tables.map(t => `<div class="row"><div><b>Stol #${t.id}</b> (${t.n}/${t.max})<small>${t.players.map(esc).join(', ') || 'bo\'sh'}</small></div>
+      <button class="btn" data-a="join" data-id="${t.id}">Qo'shilish</button></div>`).join('')
+      : '<p class="muted">Hozircha ochiq stol yo\'q. Yangi stol yarating yoki guruhda /durak yozing.</p>') + `</div>`;
+}
+
+function waitHTML() {
+  let seats = '';
+  for (let i = 0; i < S.max; i++) {
+    const p = S.players[i];
+    seats += p ? `<div class="seat"><div class="avatar" style="background:${col(p.id)};margin:0">${esc([...p.name][0] || '?')}</div>
+      <div><b>${esc(p.name)}</b> ${p.id == S.host ? '👑' : ''}<br><span class="muted">⭐ ${p.rating}</span></div></div>`
+      : `<div class="seat empty"><div class="avatar" style="background:#fff2;margin:0">?</div><div>Kutilmoqda…</div></div>`;
+  }
+  const isHost = S.host == S.me;
+  return `<div class="top"><span>Stol #${S.id}</span><span>${S.players.length}/${S.max}</span><button class="x" data-a="leave">✕</button></div>
+  <div class="pad"><h2>O'yinchilar</h2>${seats}
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+  ${isHost ? `<button class="btn big" data-a="start" ${S.players.length < 2 ? 'style="opacity:.5"' : ''}>▶️ Boshlash</button>` : '<p class="muted" style="text-align:center">Boshlovchi o\'yinni boshlashini kuting…</p>'}
+  <button class="btn big sec" data-a="invite">📤 Do'stlarni taklif qilish</button></div></div>`;
+}
+
+function turnOf(id) {
+  if (S.finished) return false;
+  const p = S.players.find(x => x.id == id); if (!p || p.out) return false;
+  if (S.unc && !S.taking) return id == S.defender;
+  if (!S.table.length) return id == S.attacker;
+  return id != S.defender;
+}
+function statusText() {
+  if (S.finished) return '🏁 O\'yin tugadi';
+  const mine = S.players.find(p => p.id == S.me), nm = id => esc(S.players.find(p => p.id == id).name);
+  if (mine.out) return '🏁 Siz o\'yindan chiqdingiz — kuzatib turing';
+  if (S.me == S.defender) return S.taking ? '🤲 Siz olasiz…' : S.unc ? '🛡 Karta bilan uring yoki «Olaman»' : '⏳ Hujumchilarni kuting';
+  if (!S.table.length) return S.me == S.attacker ? '⚔️ Sizning yurishingiz — karta tanlang' : `⏳ ${nm(S.attacker)} yuradi`;
+  if (S.unc && !S.taking) return `⏳ ${nm(S.defender)} javob beradi (qo'shib tashlashingiz mumkin)`;
+  return S.passed ? '⏳ Boshqalarni kuting…' : 'Qo\'shib tashlang yoki «Bito» bosing';
+}
+const backs = n => { const k = Math.min(n, 8); return `<div class="backs" style="width:${k * 6 + 18}px">` +
+  Array.from({ length: k }, (_, i) => `<div class="card back" style="left:${i * 6}px"></div>`).join('') + '</div>'; };
+
+function boardHTML() {
+  const ps = S.players, i = ps.findIndex(p => p.id == S.me), order = [...ps.slice(i + 1), ...ps.slice(0, i)];
+  const iDef = S.me == S.defender;
+  let h = `<div class="top"><span>Stol #${S.id}</span><span>Zot <b class="${S.trump % 2 == 0 ? 'rd' : ''}">${SUIT[S.trump]}</b></span><span>Koloda: ${S.deck}</span><button class="x" data-a="leave">✕</button></div>`;
+  h += '<div class="opps">' + order.map(p => `<div class="opp ${p.out ? 'out' : ''} ${turnOf(p.id) ? 'turn' : ''}">
+    <div class="avatar" style="background:${col(p.id)}">${esc([...p.name][0] || '?')}</div><div class="nm">${esc(p.name)}</div>
+    <div class="rt">⭐${p.rating}</div>${backs(p.n)}<div class="bd">${p.id == S.defender ? '🛡 ' : p.id == S.attacker ? '⚔️ ' : ''}×${p.n}</div></div>`).join('') + '</div>';
+  h += `<div class="center"><div class="deck">${S.deck > 0
+    ? `<div class="tcw">${card(S.trumpCard)}</div><div class="card back pile"></div><i>${S.deck}</i>`
+    : `<div class="zot ${S.trump % 2 == 0 ? 'rd' : ''}" style="color:${S.trump % 2 == 0 ? '#ff6b78' : '#fff'}">${SUIT[S.trump]}</div>`}</div>
+    <div class="pairs">${S.table.map((p, k) => `<div class="pair">${card(p[0],
+      (iDef && p[1] == null && S.unc > 1 ? 'pick ' : '') + (iDef && S.unc > 1 && S.target === k ? 'tgt' : ''), `data-i="${k}"`)}${p[1] != null ? card(p[1]) : ''}</div>`).join('')}</div></div>`;
+  h += `<div class="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="status">${statusText()}</div><div class="actions">`;
+  if (iDef && S.unc && !S.taking && !S.finished) h += '<button class="btn" data-a="take">🤲 Olaman</button>';
+  if (S.canPass) h += '<button class="btn sec" data-a="pass">✅ Bito / Pas</button>';
+  h += '</div>';
+  const n = S.hand.length, avail = Math.min(innerWidth - 16, 560), cw = 62, step = n > 1 ? Math.min(cw + 6, (avail - cw) / (n - 1)) : 0;
+  h += `<div class="hand" style="width:${n > 1 ? step * (n - 1) + cw : cw}px">` +
+    S.hand.map((c, k) => card(c, S.playable.includes(c) ? 'ok' : 'no', `data-c="${c}" style="left:${k * step}px"`)).join('') + '</div>';
+  return h;
+}
+
+function showResult() {
+  const r = S.result, m = $('#modal'), d = r.durak;
+  const title = d == null ? '🤝 Durrang' : d == S.me ? '🤡 Siz durak bo\'ldingiz' : '🏆 Siz yutdingiz!';
+  m.innerHTML = `<div class="box"><h2>${title}</h2>${d != null ? `<p class="muted">Durak: ${esc(S.players.find(p => p.id == d).name)}</p>` : ''}
+  ${S.players.map(p => `<div class="row"><span>${esc(p.name)}</span><b>${r.delta[p.id] > 0 ? '+' : ''}${r.delta[p.id]} → ⭐${r.rating[p.id]}</b></div>`).join('')}
+  <button class="btn big" data-a="back" style="margin-top:10px">Stollarga qaytish</button></div>`;
+  m.style.display = 'flex';
+  if (me && r.rating[me.id] != null) me.rating = r.rating[me.id];
+}
+
+// ---------------------------------------------------------------- HODISALAR
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-c]');
+  if (c) { buzz(); return send({ t: 'card', v: +c.dataset.c }); }
+  const pk = e.target.closest('.pick');
+  if (pk) { buzz(); return send({ t: 'sel', v: +pk.dataset.i }); }
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  buzz();
+  const a = b.dataset.a;
+  if (a === 'create') send({ t: 'create' });
+  else if (a === 'join') send({ t: 'join', id: +b.dataset.id });
+  else if (a === 'start') send({ t: 'start' });
+  else if (a === 'take') send({ t: 'take' });
+  else if (a === 'pass') send({ t: 'pass' });
+  else if (a === 'back') { S = null; send({ t: 'lobby' }); render(); }
+  else if (a === 'invite') {
+    const url = 'https://t.me/share/url?url=' + encodeURIComponent(S.link) + '&text=' + encodeURIComponent("Durak o'ynaymiz! 🃏");
+    tg && tg.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
+  } else if (a === 'leave') {
+    const go = () => { send({ t: 'leave' }); if (S && S.started) { S = null; } };
+    if (S && S.started && !S.finished) {
+      const msg = "O'yinni tark etsangiz durak hisoblanasiz (-25). Davom ettirasizmi?";
+      tg && tg.showConfirm ? tg.showConfirm(msg, ok => ok && go()) : (confirm(msg) && go());
+    } else go();
+  }
+});
+addEventListener('resize', () => { if (S && S.started) render(); });
+connect();
+</script>
+</body>
+</html>
