@@ -50,21 +50,27 @@ BOT_USERNAME = ""
 # ------------------------------------------------------------------ BAZA
 # ==================== BAZA ====================
 DATABASE_URL = os.environ.get("DATABASE_URL")
-DB = psycopg2.connect(DATABASE_URL)
-DB.autocommit = True
+_db = None
 
-with DB.cursor() as cur:
+def get_db():
+    global _db
+    if _db is None or _db.closed != 0:
+        _db = psycopg2.connect(DATABASE_URL)
+        _db.autocommit = True
+    return _db
+
+with get_db().cursor() as cur:
     cur.execute("""CREATE TABLE IF NOT EXISTS users(
         id BIGINT PRIMARY KEY, name TEXT, rating INTEGER DEFAULT 1000,
         wins INTEGER DEFAULT 0, losses INTEGER DEFAULT 0)""")
 
 def ensure_user(uid, name):
-    with DB.cursor() as cur:
+    with get_db().cursor() as cur:
         cur.execute("INSERT INTO users(id,name,rating) VALUES(%s,%s,%s) ON CONFLICT (id) DO NOTHING", (uid, name, START_RATING))
         cur.execute("UPDATE users SET name=%s WHERE id=%s", (name, uid))
 
 def user_row(uid):
-    with DB.cursor() as cur:
+    with get_db().cursor() as cur:
         cur.execute("SELECT name,rating,wins,losses FROM users WHERE id=%s", (uid,))
         return cur.fetchone()
 
@@ -74,8 +80,9 @@ def rating(uid):
 
 def change_rating(uid, delta, win):
     col = "wins" if win else "losses"
-    with DB.cursor() as cur:
+    with get_db().cursor() as cur:
         cur.execute(f"UPDATE users SET rating=GREATEST(0,rating+%s), {col}={col}+1 WHERE id=%s", (delta, uid))
+
 
 
 
@@ -558,7 +565,7 @@ async def cmd_rating(m: Message):
 
 @dp.message(Command("top"))
 async def cmd_top(m: Message):
-    with DB.cursor() as cur:
+    with get_db().cursor() as cur:
         cur.execute("SELECT name,rating,wins,losses FROM users ORDER BY rating DESC LIMIT 10")
         rows = cur.fetchall()
     await m.answer("🏆 <b>TOP-10</b>\n\n" + "\n".join(
