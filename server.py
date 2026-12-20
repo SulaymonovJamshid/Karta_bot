@@ -19,7 +19,7 @@ import json
 import logging
 import os
 import random
-import sqlite3
+import psycopg2
 import time
 from pathlib import Path
 from urllib.parse import parse_qsl
@@ -34,9 +34,9 @@ from aiogram.types import (InlineKeyboardButton, InlineKeyboardMarkup,
                            MenuButtonWebApp, Message, WebAppInfo)
 
 TOKEN = os.environ.get("BOT_TOKEN", "9029383643:AAHuOTxtWYYT3JTkxqS8y1fSokeVU86RPr4")
-WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://ngrok-free.app").rstrip("/")
+WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://karta-bot-suyn.onrender.com").rstrip("/")
 PORT = int(os.environ.get("PORT", 8080))
-APP_SHORT = os.environ.get("APP_SHORT_NAME", "")
+APP_SHORT = os.environ.get("APP_SHORT_NAME", "durak")
 DEV = os.environ.get("DEV") == "1"
 
 START_RATING, WIN_POINTS, LOSE_POINTS = 1000, 15, 25
@@ -48,32 +48,35 @@ BOT: Bot = None
 BOT_USERNAME = ""
 
 # ------------------------------------------------------------------ BAZA
-DB = sqlite3.connect("durak.db", check_same_thread=False)
-DB.execute("""CREATE TABLE IF NOT EXISTS users(
-    id INTEGER PRIMARY KEY, name TEXT, rating INTEGER DEFAULT 1000,
-    wins INTEGER DEFAULT 0, losses INTEGER DEFAULT 0)""")
-DB.commit()
+# ==================== BAZA ====================
+DATABASE_URL = os.environ.get("DATABASE_URL")
+DB = psycopg2.connect(DATABASE_URL)
+DB.autocommit = True
 
+with DB.cursor() as cur:
+    cur.execute("""CREATE TABLE IF NOT EXISTS users(
+        id BIGINT PRIMARY KEY, name TEXT, rating INTEGER DEFAULT 1000,
+        wins INTEGER DEFAULT 0, losses INTEGER DEFAULT 0)""")
 
 def ensure_user(uid, name):
-    DB.execute("INSERT OR IGNORE INTO users(id,name,rating) VALUES(?,?,?)", (uid, name, START_RATING))
-    DB.execute("UPDATE users SET name=? WHERE id=?", (name, uid))
-    DB.commit()
-
+    with DB.cursor() as cur:
+        cur.execute("INSERT INTO users(id,name,rating) VALUES(%s,%s,%s) ON CONFLICT (id) DO NOTHING", (uid, name, START_RATING))
+        cur.execute("UPDATE users SET name=%s WHERE id=%s", (name, uid))
 
 def user_row(uid):
-    return DB.execute("SELECT name,rating,wins,losses FROM users WHERE id=?", (uid,)).fetchone()
-
+    with DB.cursor() as cur:
+        cur.execute("SELECT name,rating,wins,losses FROM users WHERE id=%s", (uid,))
+        return cur.fetchone()
 
 def rating(uid):
     r = user_row(uid)
     return r[1] if r else START_RATING
 
-
 def change_rating(uid, delta, win):
     col = "wins" if win else "losses"
-    DB.execute(f"UPDATE users SET rating=MAX(0,rating+?), {col}={col}+1 WHERE id=?", (delta, uid))
-    DB.commit()
+    with DB.cursor() as cur:
+        cur.execute(f"UPDATE users SET rating=GREATEST(0,rating+%s), {col}={col}+1 WHERE id=%s", (delta, uid))
+
 
 
 # ------------------------------------------------------------------ KARTALAR
@@ -555,9 +558,12 @@ async def cmd_rating(m: Message):
 
 @dp.message(Command("top"))
 async def cmd_top(m: Message):
-    rows = DB.execute("SELECT name,rating,wins,losses FROM users ORDER BY rating DESC LIMIT 10").fetchall()
+    with DB.cursor() as cur:
+        cur.execute("SELECT name,rating,wins,losses FROM users ORDER BY rating DESC LIMIT 10")
+        rows = cur.fetchall()
     await m.answer("🏆 <b>TOP-10</b>\n\n" + "\n".join(
-        f"{i}. {html.escape(n)} — ⭐{r} ({w}W/{l}L)" for i, (n, r, w, l) in enumerate(rows, 1)))
+        f"{i}. {html.escape(n)} — ⭐ {r} ({w}W/{l}L)" for i, (n, r, w, l) in enumerate(rows, 1)))
+
 
 
 async def main():
