@@ -213,13 +213,14 @@ document.addEventListener('click', e => {
   else if (a === 'invite') {
     const url = 'https://t.me/share/url?url=' + encodeURIComponent(S.link) + '&text=' + encodeURIComponent("Durak o'ynaymiz! 🃏");
     tg && tg.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
-  } else if (a === 'leave') {
-    const go = () => { send({ t: 'leave' }); if (S && S.started) { S = null; } };
+  }   else if (a === 'leave') {
+    const go = () => { send({ t: 'leave' }); S = null; render(); send({ t: 'lobby' }); };
     if (S && S.started && !S.finished) {
       const msg = "O'yinni tark etsangiz durak hisoblanasiz (-25). Davom ettirasizmi?";
       tg && tg.showConfirm ? tg.showConfirm(msg, ok => ok && go()) : (confirm(msg) && go());
     } else go();
   }
+
 });
 addEventListener('resize', () => { if (S && S.started) render(); });
 connect();
