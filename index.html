@@ -97,9 +97,9 @@ function connect() {
 }
 function handle(m) {
   if (m.t === 'hello') me = m.me;
-  else if (m.t === 'lobby') { tables = m.tables; if (!S) render(); }
-  else if (m.t === 'state') { S = m; render(); }
-  else if (m.t === 'gone') { S = null; toast(m.m); send({ t: 'lobby' }); }
+else if (m.t === 'lobby') { tables = m.tables; if (!S || S.finished) { S = null; render(); } }
+else if (m.t === 'state') { S = m; render(); }
+else if (m.t === 'gone') { S = null; toast(m.w); render(); send({ t: 'lobby' }); }
   else if (m.t === 'err') {
     toast(m.m); try { tg.HapticFeedback.notificationOccurred('error'); } catch (e) {}
     if (m.fatal) $('#app').innerHTML = `<div class="pad"><h2>🃏 Durak</h2><p>${esc(m.m)}</p></div>`;
