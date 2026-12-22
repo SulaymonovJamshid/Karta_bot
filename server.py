@@ -33,7 +33,7 @@ from aiogram.filters import Command, CommandStart
 from aiogram.types import (InlineKeyboardButton, InlineKeyboardMarkup,
                            MenuButtonWebApp, Message, WebAppInfo)
 
-TOKEN = os.environ.get("BOT_TOKEN", "9029383643:AAHuOTxtWYYT3JTkxqS8y1fSokeVU86RPr4")
+TOKEN = os.environ.get("BOT_TOKEN", "")
 WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://karta-bot-suyn.onrender.com").rstrip("/")
 PORT = int(os.environ.get("PORT", 8080))
 APP_SHORT = os.environ.get("APP_SHORT_NAME", "durak")
